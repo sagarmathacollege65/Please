@@ -20,6 +20,8 @@ import {
   loadPublicCatalogFromFirestore,
   loadUserProfileFromFirestore,
   saveCateringToFirestore,
+  saveDishCommentToFirestore,
+  saveGuestReviewToFirestore,
   saveMenuItemToFirestore,
   saveOrderToFirestore,
   savePromoCodeToFirestore,
@@ -123,11 +125,24 @@ function detectAdminRoute(): boolean {
   );
 }
 
-function loadStoredJson<T>(key: string, fallback: T): T {
-  if (typeof window === 'undefined') return fallback;
+function safeGetStorageItem(key: string): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function isStaticGithubPagesHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname.endsWith('.github.io');
+}
+
+function loadStoredJson<T>(key: string, fallback: T): T {
+  const raw = safeGetStorageItem(key);
+  if (!raw) return fallback;
+  try {
     return JSON.parse(raw) as T;
   } catch {
     return fallback;
@@ -136,9 +151,7 @@ function loadStoredJson<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return stored === 'dark' ? 'dark' : 'light';
+    return safeGetStorageItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   });
 
   const [user, setUser] = useState<SignedInUser | null>(() =>
@@ -231,17 +244,14 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const [returnToCartAfterAuth, setReturnToCartAfterAuth] = useState(false);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
-  const [snowEnabled, setSnowEnabled] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.localStorage.getItem(SNOW_ENABLED_STORAGE_KEY) !== 'false';
-  });
-  const [santaSoundEnabled, setSantaSoundEnabled] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.localStorage.getItem(SANTA_SOUND_STORAGE_KEY) !== 'false';
-  });
+  const [snowEnabled, setSnowEnabled] = useState<boolean>(
+    () => safeGetStorageItem(SNOW_ENABLED_STORAGE_KEY) !== 'false',
+  );
+  const [santaSoundEnabled, setSantaSoundEnabled] = useState<boolean>(
+    () => safeGetStorageItem(SANTA_SOUND_STORAGE_KEY) !== 'false',
+  );
   const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const saved = window.localStorage.getItem(SANTA_PROMO_STORAGE_KEY);
+    const saved = safeGetStorageItem(SANTA_PROMO_STORAGE_KEY);
     return saved ? saved : null;
   });
   const [tableTimerSession, setTableTimerSession] = useState<TableOrderTimerSession | null>(() =>
@@ -515,6 +525,7 @@ export default function App() {
 
   const syncFromServer = useCallback(
     async (force = false) => {
+      if (isStaticGithubPagesHost()) return;
       try {
         const since = !force ? lastServerUpdatedAtRef.current : null;
         const url = since
@@ -561,6 +572,7 @@ export default function App() {
   useEffect(() => {
     if (didBootstrapRef.current) return;
     didBootstrapRef.current = true;
+    if (isStaticGithubPagesHost()) return;
     void (async () => {
       try {
         const res = await fetch('/api/store/sync');
@@ -1037,6 +1049,16 @@ export default function App() {
       createdAt: 'Just now',
     };
     setAddedDishComments((prev) => prependDishComment(prev, dish.id, newComment));
+    if (firebaseUser?.emailVerified) {
+      void saveDishCommentToFirestore({
+        id: newComment.id,
+        dishId: dish.id,
+        authorUid: firebaseUser.uid,
+        author: payload.author,
+        rating: payload.rating,
+        comment: payload.comment,
+      }).catch(() => {});
+    }
     showToast(
       'Dish Review Posted',
       `Thanks, ${payload.author}! Your ${payload.rating}★ rating updated ${dish.name}'s average.`,
@@ -1063,6 +1085,16 @@ export default function App() {
     const nextAll = prependGuestReview(allGuestReviews, newReview);
     const nextAverage = computeOverallGuestRating(nextAll);
     setAddedGuestReviews((prev) => prependGuestReview(prev, newReview));
+    if (firebaseUser?.emailVerified) {
+      void saveGuestReviewToFirestore({
+        id: newReview.id,
+        authorUid: firebaseUser.uid,
+        name: payload.name,
+        rating: payload.rating,
+        comment: payload.quote,
+        visitType: payload.visitContext,
+      }).catch(() => {});
+    }
     void fetch('/api/store/events/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

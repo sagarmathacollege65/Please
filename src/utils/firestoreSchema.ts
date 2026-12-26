@@ -390,6 +390,74 @@ export function buildStoreSettingsPayload(settings: StoreSettings): StoreSetting
   return payload;
 }
 
+export interface GuestReviewFirestorePayload {
+  id: string;
+  authorUid: string;
+  name: string;
+  rating: number;
+  comment: string;
+  visitType?: string;
+}
+
+export function buildGuestReviewPayload(input: {
+  id: string;
+  authorUid: string;
+  name: string;
+  rating: number;
+  comment: string;
+  visitType?: string;
+}): GuestReviewFirestorePayload | null {
+  if (!isValidFirestoreId(input.authorUid)) return null;
+  const id = sanitizeFirestoreId(input.id, 'rev');
+  const name = clampString(input.name, 80, 'Guest');
+  const comment = clampString(input.comment, 600);
+  if (name.length < 1 || comment.length < 3) return null;
+  const payload: GuestReviewFirestorePayload = {
+    id,
+    authorUid: input.authorUid,
+    name,
+    rating: clampNumber(input.rating, 1, 5, 5),
+    comment,
+  };
+  const visitType = clampString(input.visitType, 60);
+  if (visitType) {
+    payload.visitType = visitType;
+  }
+  return payload;
+}
+
+export interface DishCommentFirestorePayload {
+  id: string;
+  dishId: string;
+  authorUid: string;
+  author: string;
+  rating: number;
+  comment: string;
+}
+
+export function buildDishCommentPayload(input: {
+  id: string;
+  dishId: string;
+  authorUid: string;
+  author: string;
+  rating: number;
+  comment: string;
+}): DishCommentFirestorePayload | null {
+  if (!isValidFirestoreId(input.authorUid) || !isValidFirestoreId(input.dishId)) return null;
+  const id = sanitizeFirestoreId(input.id, 'cmt');
+  const author = clampString(input.author, 80, 'Guest');
+  const comment = clampString(input.comment, 500);
+  if (author.length < 1 || comment.length < 3) return null;
+  return {
+    id,
+    dishId: input.dishId,
+    authorUid: input.authorUid,
+    author,
+    rating: clampNumber(input.rating, 1, 5, 5),
+    comment,
+  };
+}
+
 export function isTerminalOrderStatus(status: OrderStatus): boolean {
   return status === 'completed' || status === 'cancelled';
 }

@@ -22,6 +22,8 @@ import type { CateringInquiryRecord, CateringRequestStatus } from '../utils/cate
 import type { CompletedOrderReceipt, OrderStatus } from '../utils/checkout';
 import {
   buildCateringPayload,
+  buildDishCommentPayload,
+  buildGuestReviewPayload,
   buildMenuItemPayload,
   buildOrderPayload,
   buildPromoCodePayload,
@@ -365,7 +367,149 @@ export async function loadUserScopedRecordCounts(ownerUid: string): Promise<{
     const snap = await getDocs(q);
     cateringCount = snap.size;
   } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      return { ordersCount, reservationsCount, cateringCount };
+    }
     handleFirestoreError(error, OperationType.LIST, 'catering_inquiries');
   }
   return { ordersCount, reservationsCount, cateringCount };
+}
+
+export async function loadUserRecordsFromFirestore(ownerUid: string): Promise<{
+  orders: Record<string, unknown>[];
+  reservations: Record<string, unknown>[];
+  cateringInquiries: Record<string, unknown>[];
+}> {
+  let orders: Record<string, unknown>[] = [];
+  let reservations: Record<string, unknown>[] = [];
+  let cateringInquiries: Record<string, unknown>[] = [];
+  if (!ownerUid.trim()) {
+    return { orders, reservations, cateringInquiries };
+  }
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'orders'), where('ownerUid', '==', ownerUid), limit(50)),
+    );
+    orders = snap.docs.map((d) => d.data() as Record<string, unknown>);
+  } catch (error) {
+    if (!isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, 'orders');
+    }
+  }
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'reservations'), where('ownerUid', '==', ownerUid), limit(50)),
+    );
+    reservations = snap.docs.map((d) => d.data() as Record<string, unknown>);
+  } catch (error) {
+    if (!isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, 'reservations');
+    }
+  }
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'catering_inquiries'),
+        where('ownerUid', '==', ownerUid),
+        limit(50),
+      ),
+    );
+    cateringInquiries = snap.docs.map((d) => d.data() as Record<string, unknown>);
+  } catch (error) {
+    if (!isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, 'catering_inquiries');
+    }
+  }
+  return { orders, reservations, cateringInquiries };
+}
+
+export async function saveGuestReviewToFirestore(input: {
+  id: string;
+  authorUid: string;
+  name: string;
+  rating: number;
+  comment: string;
+  visitType?: string;
+}): Promise<void> {
+  const payload = buildGuestReviewPayload(input);
+  if (!payload) return;
+  const path = `guest_reviews/${payload.id}`;
+  try {
+    await setDoc(doc(db, 'guest_reviews', payload.id), {
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return;
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteGuestReviewFromFirestore(reviewId: string): Promise<void> {
+  const safeId = sanitizeFirestoreId(reviewId, 'rev');
+  const path = `guest_reviews/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'guest_reviews', safeId));
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return;
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function loadGuestReviewsFromFirestore(): Promise<Record<string, unknown>[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'guest_reviews'), limit(50)));
+    return snap.docs.map((d) => d.data() as Record<string, unknown>);
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return [];
+    handleFirestoreError(error, OperationType.LIST, 'guest_reviews');
+  }
+}
+
+export async function saveDishCommentToFirestore(input: {
+  id: string;
+  dishId: string;
+  authorUid: string;
+  author: string;
+  rating: number;
+  comment: string;
+}): Promise<void> {
+  const payload = buildDishCommentPayload(input);
+  if (!payload) return;
+  const path = `dish_comments/${payload.id}`;
+  try {
+    await setDoc(doc(db, 'dish_comments', payload.id), {
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return;
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteDishCommentFromFirestore(commentId: string): Promise<void> {
+  const safeId = sanitizeFirestoreId(commentId, 'cmt');
+  const path = `dish_comments/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'dish_comments', safeId));
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return;
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function loadDishCommentsFromFirestore(
+  dishId?: string,
+): Promise<Record<string, unknown>[]> {
+  try {
+    const q = dishId
+      ? query(collection(db, 'dish_comments'), where('dishId', '==', dishId), limit(50))
+      : query(collection(db, 'dish_comments'), limit(100));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => d.data() as Record<string, unknown>);
+  } catch (error) {
+    if (isPermissionDeniedError(error)) return [];
+    handleFirestoreError(error, OperationType.LIST, 'dish_comments');
+  }
 }

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildCateringPayload,
+  buildDishCommentPayload,
+  buildGuestReviewPayload,
   buildMenuItemPayload,
   buildOrderPayload,
   buildPromoCodePayload,
@@ -203,4 +205,61 @@ test('Promo code, catering, menu item, and settings enforce Dirty Dozen bounds',
   assert.equal(isTerminalOrderStatus('preparing'), false);
   assert.equal(isTerminalReservationStatus('no_show_released'), true);
   assert.equal(isTerminalReservationStatus('accepted'), false);
+});
+
+test('Guest review and dish comment payloads enforce Dirty Dozen rules', () => {
+  const review = buildGuestReviewPayload({
+    id: 'guest-review-101',
+    authorUid: 'uid_maya_1',
+    name: 'Maya Lindholm',
+    rating: 9,
+    comment: 'Wonderful wood-fired dishes and warm service.',
+    visitType: 'Dine-In',
+  });
+  assert.ok(review);
+  assert.equal(review.rating, 5);
+  assert.equal(review.visitType, 'Dine-In');
+
+  assert.equal(
+    buildGuestReviewPayload({
+      id: 'r1',
+      authorUid: 'bad/uid',
+      name: 'Maya',
+      rating: 5,
+      comment: 'Great!',
+    }),
+    null,
+  );
+  assert.equal(
+    buildGuestReviewPayload({
+      id: 'r2',
+      authorUid: 'uid_maya_1',
+      name: 'Maya',
+      rating: 5,
+      comment: 'ok',
+    }),
+    null,
+  );
+
+  const comment = buildDishCommentPayload({
+    id: 'dish-comment-202',
+    dishId: 'jhol-momo',
+    authorUid: 'uid_maya_1',
+    author: 'Maya',
+    rating: 0,
+    comment: 'Rich roasted sesame jhol aroma!',
+  });
+  assert.ok(comment);
+  assert.equal(comment.rating, 1);
+  assert.equal(
+    buildDishCommentPayload({
+      id: 'c1',
+      dishId: 'bad dish id',
+      authorUid: 'uid_maya_1',
+      author: 'Maya',
+      rating: 5,
+      comment: 'Nice dish!',
+    }),
+    null,
+  );
 });

@@ -10,7 +10,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import type { CateringInquiryRecord } from '../utils/catering';
 import type { CompletedOrderReceipt, PaymentMethodId } from '../utils/checkout';
 import { formatPrice } from '../utils/menu';

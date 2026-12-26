@@ -1,6 +1,6 @@
 import { Clock, Flame, MessageSquare, Minus, Plus, Send, Star, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { DishComment, MenuItem } from '../data/restaurantData';
+import type { DishComment, MenuItem } from '../catalog/restaurantData';
 import { formatPrice } from '../utils/menu';
 import type { Point2D } from '../utils/mikasaBot';
 import { validateReviewInput } from '../utils/reviews';

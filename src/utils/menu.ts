@@ -1,4 +1,4 @@
-import type { MenuCategory, MenuItem } from '../data/restaurantData';
+import type { MenuCategory, MenuItem } from '../catalog/restaurantData';
 import { formatNpr } from './currency';
 
 export type TastingTray = Record<string, number>;

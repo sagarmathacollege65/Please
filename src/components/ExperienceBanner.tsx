@@ -1,5 +1,5 @@
 import { ArrowRight, Clock3, Gift, ShieldCheck } from 'lucide-react';
-import { HOW_IT_WORKS_STEPS, KITCHEN_STANDARDS } from '../data/restaurantData';
+import { HOW_IT_WORKS_STEPS, KITCHEN_STANDARDS } from '../catalog/restaurantData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface ExperienceBannerProps {

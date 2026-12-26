@@ -7,7 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { GuestReview, MenuItem } from '../data/restaurantData';
+import type { GuestReview, MenuItem } from '../catalog/restaurantData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { validateReviewInput } from '../utils/reviews';
 

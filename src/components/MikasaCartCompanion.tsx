@@ -8,7 +8,7 @@ import {
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import { requestMikasaReply } from '../services/mikasaApi';
 import { formatPrice, type TastingTray } from '../utils/menu';
 import {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MENU_ITEMS } from '../data/restaurantData';
+import { MENU_ITEMS } from '../catalog/restaurantData';
 import {
   decrementTrayItem,
   filterMenuItems,

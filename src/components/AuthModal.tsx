@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import {
   getAuthErrorMessage,
   registerWithEmail,

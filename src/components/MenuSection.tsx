@@ -5,7 +5,7 @@ import {
   type DietaryTag,
   type MenuCategory,
   type MenuItem,
-} from '../data/restaurantData';
+} from '../catalog/restaurantData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import {
   filterMenuItemsBySearch,

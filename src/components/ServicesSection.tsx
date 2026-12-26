@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarCheck, Truck, UtensilsCrossed } from 'lucide-react';
-import { SERVICES, type ServiceOffering } from '../data/restaurantData';
+import { SERVICES, type ServiceOffering } from '../catalog/restaurantData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface ServicesSectionProps {

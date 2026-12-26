@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarCheck, Flame, Utensils } from 'lucide-react';
 import { useState } from 'react';
-import { HERO_IMAGE } from '../data/restaurantData';
+import { HERO_IMAGE } from '../catalog/restaurantData';
 
 interface HeroSectionProps {
   averageRating: number;

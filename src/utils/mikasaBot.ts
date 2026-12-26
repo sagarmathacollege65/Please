@@ -1,4 +1,4 @@
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import { formatPrice, type TastingTray } from './menu';
 
 export interface Point2D {

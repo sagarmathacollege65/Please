@@ -1,4 +1,4 @@
-import type { DishCategory, DietaryTag, MenuItem } from '../data/restaurantData';
+import type { DishCategory, DietaryTag, MenuItem } from '../catalog/restaurantData';
 import type { AdminPromoCode, StoreSettings } from './admin';
 import type { CateringEventType, CateringInquiryRecord, CateringRequestStatus } from './catering';
 import type { CompletedOrderReceipt, FulfillmentType, OrderStatus, PaymentMethodId } from './checkout';

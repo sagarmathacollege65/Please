@@ -1,4 +1,4 @@
-import type { DishComment, GuestReview } from '../data/restaurantData';
+import type { DishComment, GuestReview } from '../catalog/restaurantData';
 
 export interface ReviewValidationResult {
   valid: boolean;

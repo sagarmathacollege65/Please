@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MENU_ITEMS } from '../data/restaurantData';
+import { MENU_ITEMS } from '../catalog/restaurantData';
 import { buildMikasaApiPayload, requestMikasaReply } from './mikasaApi';
 
 test('buildMikasaApiPayload packages persona, message, history, cart, and menu context cleanly', () => {

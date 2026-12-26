@@ -1,4 +1,4 @@
-import type { DishCategory, DietaryTag, MenuItem } from '../data/restaurantData';
+import type { DishCategory, DietaryTag, MenuItem } from '../catalog/restaurantData';
 import type { CateringInquiryRecord, CateringRequestStatus } from './catering';
 import type { CompletedOrderReceipt, OrderStatus } from './checkout';
 import type { ReservationRequestStatus, TableReservationRecord } from './reservations';

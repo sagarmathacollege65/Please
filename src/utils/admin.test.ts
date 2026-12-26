@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MENU_ITEMS } from '../data/restaurantData';
+import { MENU_ITEMS } from '../catalog/restaurantData';
 import { SEED_ORDER_HISTORY } from './statement';
 import {
   DEFAULT_PROMO_CODES,

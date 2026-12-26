@@ -1,6 +1,6 @@
 import { Eye, Plus, Search, Sparkles, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import { formatPrice, getFoodSearchSuggestions, type TastingTray } from '../utils/menu';
 import type { Point2D } from '../utils/mikasaBot';
 

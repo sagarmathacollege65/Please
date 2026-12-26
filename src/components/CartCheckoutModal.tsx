@@ -26,7 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import {
   DEFAULT_PROMO_CODES,
   evaluatePromoDiscountWithList,

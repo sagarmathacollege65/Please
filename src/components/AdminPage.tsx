@@ -38,7 +38,7 @@ import {
   type DishComment,
   type GuestReview,
   type MenuItem,
-} from '../data/restaurantData';
+} from '../catalog/restaurantData';
 import {
   VERIFIED_DISH_IMAGE_GALLERY,
   buildMenuItemFromInput,

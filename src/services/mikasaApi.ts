@@ -1,4 +1,4 @@
-import type { MenuItem } from '../data/restaurantData';
+import type { MenuItem } from '../catalog/restaurantData';
 import type { TastingTray } from '../utils/menu';
 import {
   detectUserMood,

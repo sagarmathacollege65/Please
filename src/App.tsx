@@ -59,7 +59,7 @@ import {
   type MenuCategory,
   type MenuItem,
   type ServiceOffering,
-} from './data/restaurantData';
+} from './catalog/restaurantData';
 import {
   DEFAULT_PROMO_CODES,
   DEFAULT_STORE_SETTINGS,
